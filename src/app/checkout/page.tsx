@@ -443,7 +443,7 @@ export default function CheckoutPage() {
             {/* Simulated UPI QR Code */}
             <div className="mx-auto w-36 h-36 bg-white p-2.5 rounded-xl border border-card-border shadow flex items-center justify-center">
               <img 
-                src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=srisakthi@ybl%26am=10" 
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=${process.env.NEXT_PUBLIC_UPI_ID || 'srisakthi@ybl'}%26am=10`} 
                 alt="Mock UPI Pay QR" 
                 className="w-full h-full object-contain"
               />
