@@ -6,10 +6,14 @@ const nextConfig: NextConfig = {
     root: path.resolve(__dirname),
   },
   async rewrites() {
+    const backendUrl = (process.env.BACKEND_URL || 'http://localhost:5000')
+      .replace(/\/api\/?$/, '') // Remove /api or /api/ from the end
+      .replace(/\/$/, '');      // Remove any trailing slash
+      
     return [
       {
         source: '/api/:path*',
-        destination: `${process.env.BACKEND_URL || 'http://localhost:5000'}/:path*`,
+        destination: `${backendUrl}/api/:path*`,
       },
     ];
   },
