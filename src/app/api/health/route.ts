@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 export async function GET() {
   try {
     // Fetch backend health endpoint to check if backend is connected
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'https://srishakthiskills.onrender.com/api';
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'https://srishakthiskillsbackend.vercel.app/api';
     
     let backendStatus = 'disconnected';
     let backendData = null;
