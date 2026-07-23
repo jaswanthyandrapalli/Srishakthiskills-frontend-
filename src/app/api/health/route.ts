@@ -2,13 +2,27 @@ import { NextResponse } from 'next/server';
 
 export async function GET() {
   try {
-    // Optional: You could fetch your backend health endpoint here if you want to check both
-    // const backendRes = await fetch(`${process.env.BACKEND_URL}/health`);
-    // const backendHealth = await backendRes.json();
+    // Fetch backend health endpoint to check if backend is connected
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'https://srishakthiskills.onrender.com/api';
+    
+    let backendStatus = 'disconnected';
+    let backendData = null;
+    
+    try {
+      const backendRes = await fetch(`${backendUrl}/health`, { cache: 'no-store' });
+      if (backendRes.ok) {
+        backendStatus = 'connected';
+        backendData = await backendRes.json();
+      }
+    } catch (e) {
+      console.error('Backend health check failed:', e);
+    }
 
     return NextResponse.json({
       status: 'success',
       message: 'Frontend is healthy',
+      backendStatus,
+      backendData,
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
