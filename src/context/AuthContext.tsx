@@ -26,7 +26,7 @@ interface AuthContextType {
   getAuthHeaders: () => Record<string, string>;
 }
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
+export const API_URL = '/api';
 
 /**
  * Fetch with an automatic timeout using AbortController.
