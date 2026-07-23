@@ -28,6 +28,16 @@ interface AuthContextType {
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
+/**
+ * Fetch with an automatic timeout using AbortController.
+ * Prevents the UI from hanging indefinitely if the backend is slow.
+ */
+const fetchWithTimeout = (url: string, options: RequestInit, timeoutMs = 20000): Promise<Response> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+};
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const normalizeUser = (value: unknown): UserData | null => {
@@ -138,45 +148,51 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const requestOTP = async (email: string) => {
     try {
-      const res = await fetch(`${API_URL}/auth/send-otp`, {
+      const res = await fetchWithTimeout(`${API_URL}/auth/send-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
-      });
+      }, 20000);
       const data: any = await res.json();
       if (res.ok && data.success) {
         return { success: true, message: data.message };
       }
       return { success: false, message: data.message || 'OTP request failed.' };
-    } catch {
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        return { success: false, message: 'Request timed out. The server may be starting up — please try again in a moment.' };
+      }
       return { success: false, message: 'Server is currently offline or unreachable.' };
     }
   };
 
   const resendOTP = async (email: string) => {
     try {
-      const res = await fetch(`${API_URL}/auth/resend-otp`, {
+      const res = await fetchWithTimeout(`${API_URL}/auth/resend-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
-      });
+      }, 20000);
       const data: any = await res.json();
       if (res.ok && data.success) {
         return { success: true, message: data.message };
       }
       return { success: false, message: data.message || 'OTP resend failed.' };
-    } catch {
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        return { success: false, message: 'Request timed out. The server may be starting up — please try again in a moment.' };
+      }
       return { success: false, message: 'Server is currently offline or unreachable.' };
     }
   };
 
   const verifyOTP = async (email: string, otp: string) => {
     try {
-      const res = await fetch(`${API_URL}/auth/verify-otp`, {
+      const res = await fetchWithTimeout(`${API_URL}/auth/verify-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, otp }),
-      });
+      }, 20000);
       const data: any = await res.json();
       if (res.ok && data.success) {
         if (data.isNewUser) {
@@ -195,7 +211,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: true, isNewUser: false, message: data.message };
       }
       return { success: false, message: data.message || 'Invalid OTP code.' };
-    } catch {
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        return { success: false, message: 'Request timed out. The server may be starting up — please try again in a moment.' };
+      }
       return { success: false, message: 'Server is currently offline or unreachable.' };
     }
   };
